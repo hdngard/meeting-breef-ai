@@ -129,6 +129,13 @@ function getTemperature(): number {
     : 0.1;
 }
 
+function getMaxCompletionTokens(): number {
+  const configuredLimit = Number(process.env.OPENROUTER_MAX_COMPLETION_TOKENS ?? "8192");
+  return Number.isFinite(configuredLimit) && configuredLimit > 0
+    ? Math.floor(configuredLimit)
+    : 8192;
+}
+
 function getErrorMessage(payload: unknown): string | null {
   if (!isRecord(payload) || !isRecord(payload.error) || typeof payload.error.message !== "string") {
     return null;
@@ -155,6 +162,7 @@ export async function summarizeWithOpenRouter(transcript: string): Promise<Summa
     },
     body: JSON.stringify({
       model,
+      max_completion_tokens: getMaxCompletionTokens(),
       ...(isGpt5
         ? { reasoning: { effort: "medium" }, seed: 42 }
         : { temperature: getTemperature(), seed: 42 }),
