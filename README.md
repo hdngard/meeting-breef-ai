@@ -1,36 +1,63 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Meeting Brief
 
-## Getting Started
+Небольшое fullstack-приложение для превращения расшифровки встречи в краткое резюме и список задач.
 
-First, run the development server:
+## Стек
+
+- Next.js 16 с App Router
+- TypeScript
+- Tailwind CSS 4
+- OpenRouter API
+- Vercel — предполагаемая платформа деплоя
+
+## Локальный запуск
+
+Требуется Node.js 20+.
+
+```bash
+npm install
+```
+
+Создайте `.env.local` на основе `.env.example`:
+
+```env
+OPENROUTER_API_KEY=your_openrouter_key
+OPENROUTER_MODEL=openai/gpt-4o-mini
+OPENROUTER_SITE_URL=http://localhost:3000
+```
+
+Запустите dev-сервер:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Откройте [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Реализовано
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Responsive-интерфейс для desktop и mobile.
+- Клиентская проверка пустой расшифровки без запроса на сервер.
+- Индикатор загрузки и блокировка повторной отправки.
+- Понятные сообщения об ошибках с сохранением введённого текста.
+- `POST /api/summarize` с серверной проверкой текста.
+- OpenRouter вызывается только с сервера, API-ключ не попадает в браузер.
+- Структурированный ответ модели с полями `summary` и `tasks`.
+- Ответственный и срок возвращаются как `null`, если они явно не названы.
 
-## Learn More
+## Архитектура
 
-To learn more about Next.js, take a look at the following resources:
+Клиент отправляет JSON `{ "transcript": "..." }` в Route Handler `/api/summarize`. Сервер добавляет системные правила, отправляет запрос в OpenRouter и проверяет форму ответа перед отправкой в браузер.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Максимальная длина расшифровки — 50 000 символов. История встреч и база данных пока не нужны для основного сценария.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Команды
 
-## Deploy on Vercel
+```bash
+npm run dev      # локальная разработка
+npm run lint     # проверка ESLint
+npm run build    # production-сборка
+npm start        # запуск production-сборки
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Подробный план дальнейшей разработки находится в [DEVELOPMENT_PLAN.md](./DEVELOPMENT_PLAN.md).
