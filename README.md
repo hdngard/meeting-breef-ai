@@ -34,6 +34,20 @@ npm run dev
 
 Откройте [http://localhost:3000](http://localhost:3000).
 
+## Деплой на Vercel
+
+1. Импортируйте репозиторий в Vercel. Framework Preset определится как `Next.js`, а Build Command — `npm run build`.
+2. В Project Settings → Environment Variables добавьте:
+
+```env
+OPENROUTER_API_KEY=ваш_ключ_openrouter
+OPENROUTER_MODEL=openai/gpt-4o-mini
+OPENROUTER_SITE_URL=https://ваш-домен.vercel.app
+```
+
+Добавьте переменные для Production (и Preview, если нужны preview-деплои). `OPENROUTER_API_KEY` не должен иметь префикс `NEXT_PUBLIC_` и не должен попадать в репозиторий.
+3. Нажмите Deploy. Отдельный `vercel.json` не требуется: проект использует стандартный адаптер Next.js для Vercel.
+
 ## Реализовано
 
 - Responsive-интерфейс для desktop и mobile.
@@ -47,7 +61,15 @@ npm run dev
 
 ## Архитектура
 
-Клиент отправляет JSON `{ "transcript": "..." }` в Route Handler `/api/summarize`. Сервер добавляет системные правила, отправляет запрос в OpenRouter и проверяет форму ответа перед отправкой в браузер.
+Сценарий Meeting Summary изолирован в `features/meeting-summary`:
+
+- `components` отвечают только за отображение и пользовательские события.
+- `hooks/use-meeting-summary.ts` владеет состоянием формы, загрузкой и ошибками.
+- `api` содержит клиентский адаптер для `/api/summarize`.
+- `server/openrouter.ts` содержит серверную интеграцию с OpenRouter и проверку ответа модели.
+- `types.ts` и `constants.ts` — единый контракт feature для клиента и сервера.
+
+Клиент отправляет JSON `{ "transcript": "..." }` в Route Handler `/api/summarize`. Route Handler валидирует вход, вызывает серверный адаптер feature и возвращает безопасное сообщение об ошибке.
 
 Максимальная длина расшифровки — 50 000 символов. История встреч и база данных пока не нужны для основного сценария.
 

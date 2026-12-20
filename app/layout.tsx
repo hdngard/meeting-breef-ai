@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { SiteLayout } from "@/components/layout/site-layout";
+import { ThemeProvider } from "@/components/theme/theme-context";
 import "./globals.css";
 import MotionProvider from "./motion-provider";
 
@@ -11,7 +13,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ru" className="h-full antialiased">
       <body className="min-h-full flex flex-col">
-        <MotionProvider>{children}</MotionProvider>
+        <MotionProvider>
+          <ThemeProvider>
+            <SiteLayout>{children}</SiteLayout>
+          </ThemeProvider>
+        </MotionProvider>
       </body>
     </html>
   );
